@@ -3,110 +3,114 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090f1d">
 <title>NEXCHESS PUZZLE</title>
 <style>
 :root{
- --bg:#090f1d;--panel:#121e31;--gold:#d6ad59;
- --text:#f5eddf;--muted:#9aa9bd;--light:#eadfc8;
- --dark:#94714d;--green:#79bd83;
+ --bg:#080e19;--panel:#111d30;--gold:#d9b365;
+ --cream:#ead9b9;--brown:#896343;--muted:#9eacc0;
 }
 *{box-sizing:border-box}
 body{
- margin:0;background:radial-gradient(circle at top,#1d2c44,#090f1d 65%);
- color:var(--text);font-family:Arial,sans-serif;min-height:100vh
+ margin:0;background:radial-gradient(ellipse at 50% -20%,#263650,#080e19 65%);
+ color:#f5eddf;font-family:Arial,sans-serif;min-height:100vh
 }
-header{text-align:center;padding:20px 10px 15px;border-bottom:1px solid #29364b}
-.logo{font-size:24px;font-weight:900;letter-spacing:4px;color:var(--gold)}
-.sub{font-size:10px;letter-spacing:4px;color:var(--muted);margin-top:5px}
-main{max-width:600px;margin:auto;padding:18px 13px 35px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.level{color:var(--gold);font-weight:bold;font-size:13px}
-.coins{color:var(--gold);font-size:13px}
+header{
+ text-align:center;padding:18px 10px 15px;
+ border-bottom:1px solid #69532f;
+ background:linear-gradient(110deg,#0b1423,#17243a,#0b1423)
+}
+.logo{font-family:Georgia,serif;font-size:27px;font-weight:bold;
+ letter-spacing:4px;color:#e7c477;text-shadow:0 2px 12px #b68b3c66}
+.sub{font-size:10px;letter-spacing:4px;color:#b7c0cf;margin-top:5px}
+main{max-width:570px;margin:auto;padding:17px 12px 35px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.level{font-size:13px;font-weight:bold;letter-spacing:1px;color:var(--gold)}
+.coins{font-size:13px;color:var(--gold)}
 .panel{
  background:linear-gradient(145deg,#17253b,#101827);
- border:1px solid #2c3b53;border-radius:16px;padding:15px;
- box-shadow:0 12px 30px #0005
+ border:1px solid #3b4960;border-radius:16px;padding:14px;
+ box-shadow:0 14px 35px #0007
 }
 .mission{
- padding:13px;background:#0c1626;border:1px solid #34445c;
- border-radius:11px;margin-bottom:15px
+ text-align:center;padding:13px 10px;margin-bottom:15px;
+ border:1px solid #a98443;border-radius:11px;
+ background:linear-gradient(120deg,#101a2b,#18253a,#101a2b)
 }
-.mission small{color:var(--gold);letter-spacing:2px;font-size:10px}
-.mission h2{font-size:19px;margin:7px 0}
-.mission p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
-.turnrow{display:flex;justify-content:space-between;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.mission small{color:var(--gold);letter-spacing:3px;font-size:10px}
+.mission h2{font-family:Georgia,serif;color:#f0cc7a;font-size:23px;margin:8px 0}
+.mission p{font-size:12px;color:#d0d7e0;line-height:1.5;margin:0}
+.turnrow{display:flex;justify-content:space-between;color:var(--muted);
+ font-size:12px;margin-bottom:12px}
 .turnrow strong{color:var(--gold)}
-.board-wrap{max-width:420px;margin:auto}
+.board-wrap{max-width:430px;margin:auto;padding:5px;
+ background:linear-gradient(135deg,#f2d58d,#805b2c,#e9c779);
+ border-radius:9px;box-shadow:0 8px 24px #0009}
 .board{
  display:grid;grid-template-columns:repeat(4,1fr);
- border:3px solid #bd9854;border-radius:4px;overflow:hidden;
- box-shadow:0 8px 25px #0008
+ border:3px solid #4b3824;overflow:hidden
 }
 .square{
- aspect-ratio:1;border:0;padding:0;position:relative;
- display:flex;align-items:center;justify-content:center;
- cursor:pointer;min-width:0
+ aspect-ratio:1;position:relative;display:flex;
+ align-items:center;justify-content:center;
+ min-width:0;padding:0;border:0;cursor:pointer
 }
-.light{background:var(--light)}
-.dark{background:var(--dark)}
-.square.selected{outline:3px solid #f4ca62;outline-offset:-3px;z-index:2}
+.light{background:linear-gradient(140deg,#f5e8ce,#d9c39e)}
+.dark{background:linear-gradient(140deg,#a47a51,#745034)}
+.square.selected{outline:3px solid #ffdb73;outline-offset:-3px;z-index:2}
 .square.target:after{
- content:"";position:absolute;width:24%;height:24%;
- border-radius:50%;background:#398c50c9
+ content:"";position:absolute;width:23%;height:23%;
+ border-radius:50%;background:#379a59c9
 }
 .square.capture:after{
- content:"";position:absolute;inset:4px;border:4px solid #d65c52;
- border-radius:50%
+ content:"";position:absolute;inset:4px;
+ border:4px solid #d95b50;border-radius:50%
 }
-.piece{
- font-family:"Segoe UI Symbol","Arial Unicode MS",serif;
- font-size:clamp(35px,10vw,57px);line-height:1;
- z-index:1;filter:drop-shadow(0 3px 2px #0005);
- user-select:none
-}
-.white-piece{color:#fff8e9;text-shadow:0 1px 2px #6b5c49}
-.black-piece{color:#202633;text-shadow:0 1px 2px #fff4}
+.square:focus-visible{outline:3px solid #fff;z-index:3}
+.piece-svg{width:87%;height:90%;z-index:1;overflow:visible;
+ filter:drop-shadow(0 4px 3px #0006);pointer-events:none}
 .coord{
  position:absolute;bottom:3px;right:4px;font-size:9px;
- font-weight:bold;opacity:.65;pointer-events:none
+ font-weight:bold;opacity:.7;pointer-events:none
 }
-.light .coord{color:#59452f}.dark .coord{color:#fff0d7}
+.light .coord{color:#58432b}.dark .coord{color:#f8e8c9}
 .message{
- text-align:center;min-height:48px;padding:14px 5px 7px;
+ min-height:48px;text-align:center;padding:13px 5px 5px;
  font-size:13px;line-height:1.5;color:var(--muted)
 }
-.message.good{color:#9bdd9d}.message.bad{color:#f0a18e}
+.message.good{color:#a6dfa0}.message.bad{color:#f2a18c}
 .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
-button.action{
- border:1px solid #34445d;background:#19263b;color:var(--text);
- padding:12px 8px;border-radius:9px;font-size:12px;font-weight:bold;
- cursor:pointer
+.action{
+ padding:12px 7px;border-radius:9px;border:1px solid #42516a;
+ background:linear-gradient(145deg,#1c2b43,#111c2e);
+ color:#f5eddf;font-size:12px;font-weight:bold;cursor:pointer
 }
-button.primary{background:linear-gradient(135deg,#e4c477,#b88b3e);color:#172033;border:0}
-button.action:disabled{opacity:.4;cursor:not-allowed}
-.progress{margin-top:16px;background:#0b1524;padding:13px;border-radius:10px}
-.progress-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px}
-.track{height:7px;border-radius:10px;background:#28364b;overflow:hidden}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#b68a42,#f1d58b);transition:width .3s}
-.archive{margin-top:15px;padding:13px;background:#0b1524;border-radius:10px}
-.archive h3{font-size:13px;color:var(--gold);margin:0 0 10px}
+.action.primary{
+ background:linear-gradient(135deg,#f1d38c,#b7893d);
+ border:0;color:#1b2230
+}
+.action:disabled{opacity:.35;cursor:not-allowed}
+.progress{margin-top:15px;padding:12px;background:#0b1524;border-radius:10px}
+.progress-head{display:flex;justify-content:space-between;
+ font-size:11px;color:var(--muted);margin-bottom:8px}
+.track{height:8px;background:#29364b;border-radius:10px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#b88a3e,#f4d78f)}
+.archive{margin-top:14px;background:#0b1524;padding:12px;border-radius:10px}
+.archive h3{margin:0 0 10px;font-size:13px;color:var(--gold)}
 .level-list{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.level-button{
- padding:10px 3px;border:1px solid #35445a;border-radius:7px;
- background:#18263b;color:var(--text);font-size:12px
-}
-.level-button.done{border-color:#8bbf83;color:#a9d9a1}
-.level-button.current{border-color:var(--gold);color:var(--gold)}
+.level-button{padding:10px 2px;background:#19273b;color:#f5eddf;
+ border:1px solid #3c4b60;border-radius:7px;font-size:12px}
+.level-button.done{color:#a7dda0;border-color:#71966b}
 .level-button:disabled{opacity:.35}
-footer{text-align:center;padding:22px;color:#65758b;font-size:10px;letter-spacing:2px}
+footer{text-align:center;padding:22px 10px;color:#748197;
+ font-size:10px;letter-spacing:3px}
 </style>
 </head>
 <body>
 <header>
  <div class="logo">♞ NEXCHESS</div>
- <div class="sub">THINK • SOLVE • MASTER</div>
+ <div class="sub">P U Z Z L E · THINK · SOLVE · MASTER</div>
 </header>
 
 <main>
@@ -117,14 +121,14 @@ footer{text-align:center;padding:22px;color:#65758b;font-size:10px;letter-spacin
 
  <section class="panel">
   <div class="mission">
-   <small>YOUR MISSION</small>
-   <h2 id="missionTitle">Checkmate in 1</h2>
-   <p id="missionText">Putuskan permainan dengan satu langkah putih. Temukan skakmat!</p>
+   <small>♛ YOUR MISSION</small>
+   <h2>Checkmate in 1</h2>
+   <p>Putuskan permainan dengan satu langkah putih. Temukan skakmat!</p>
   </div>
 
   <div class="turnrow">
    <span>Giliran: <strong id="turn">PUTIH</strong></span>
-   <span id="boardSize">4 × 6</span>
+   <span id="boardSize">Papan 4 × 6</span>
   </div>
 
   <div class="board-wrap">
@@ -156,128 +160,219 @@ footer{text-align:center;padding:22px;color:#65758b;font-size:10px;letter-spacin
   </div>
  </section>
 </main>
-
-<footer>NEXCHESS PUZZLE • THINK • SOLVE • MASTER</footer>
+<footer>NEXCHESS PUZZLE · THINK · SOLVE · MASTER</footer>
 
 <script>
-const SAVE_KEY="nexchess_puzzle_v4";
+/* =========================================
+   NEXCHESS CUSTOM 3D SVG CHESS PIECES
+========================================= */
 
-const puzzles=[
- {
-  title:"Checkmate in 1",
-  description:"Putuskan permainan dengan satu langkah putih. Temukan skakmat!",
-  cols:4,rows:6,
-  pieces:[
-   {c:"A1",t:"K",s:"w"},
-   {c:"A2",t:"B",s:"w"},
-   {c:"C4",t:"Q",s:"w"},
-   {c:"D6",t:"K",s:"b"}
-  ],
-  answer:{from:"C4",to:"D5"},
-  hint:"Coba gerakkan ratu ke D5. Perhatikan semua petak pelarian raja hitam."
+let svgCounter=0;
+
+function pieceSVG(color,type){
+ const id="piece"+(++svgCounter);
+ const white=color==="w";
+ const dark=white?"#fff0d0":"#414956";
+ const mid=white?"#d8b77a":"#202936";
+ const shade=white?"#896638":"#090e17";
+ const shine=white?"#ffffff":"#aab3c1";
+
+ let shape="";
+
+ const base=`
+ <ellipse cx="50" cy="108" rx="35" ry="7" fill="${shade}" opacity=".45"/>
+ <path d="M17 98 Q18 94 28 92 L72 92 Q82 94 83 98 L80 105 Q50 113 20 105Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+ <path d="M24 91 Q50 86 76 91 L73 97 Q50 102 27 97Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
+ <path d="M34 88 Q39 80 38 72 L62 72 Q61 80 66 88Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
+ <ellipse cx="50" cy="88" rx="17" ry="4" fill="${dark}" opacity=".65"/>
+ `;
+
+ if(type==="P"){
+  shape=`
+   <path d="M39 75 Q42 67 40 61 L60 61 Q58 68 61 75Z"
+    fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
+   <circle cx="50" cy="39" r="16" fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+   <ellipse cx="44" cy="32" rx="5" ry="8" fill="${shine}" opacity=".7"/>
+  `;
  }
-];
+ if(type==="R"){
+  shape=`
+   <path d="M27 34 L27 18 L38 18 L38 26 L46 26 L46 17 L55 17 L55 26 L63 26 L63 18 L74 18 L74 34 L69 39 L69 72 L31 72 L31 39Z"
+    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+   <path d="M31 39 Q50 44 69 39 M32 69 L68 69" fill="none" stroke="${shine}" stroke-width="2" opacity=".65"/>
+  `;
+ }
+ if(type==="B"){
+  shape=`
+   <path d="M50 14 C65 25 69 38 60 52 L65 72 L35 72 L40 52 C31 38 35 25 50 14Z"
+    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+   <path d="M44 24 L56 43" stroke="${shade}" stroke-width="4"/>
+   <path d="M47 20 L58 39" stroke="${shine}" stroke-width="2" opacity=".8"/>
+   <circle cx="50" cy="13" r="4" fill="${dark}"/>
+  `;
+ }
+ if(type==="N"){
+  shape=`
+   <path d="M29 76 Q25 59 31 45 Q35 35 47 31
+   Q48 20 61 15 Q59 27 70 31
+   Q79 39 72 50 Q67 58 69 76Z"
+    fill="url(#${id}g)" stroke="${shade}" stroke-width="2.5"/>
+   <path d="M48 31 Q57 36 66 35 Q61 43 48 43Z"
+    fill="${dark}" opacity=".55"/>
+   <circle cx="60" cy="31" r="2.5" fill="${shade}"/>
+   <path d="M32 54 Q47 47 66 54" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
+   <path d="M45 17 L39 7 L51 13Z" fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
+  `;
+ }
+ if(type==="Q"){
+  shape=`
+   <path d="M29 34 L21 17 L38 27 L50 10 L62 27 L79 17 L71 36 L67 72 L33 72Z"
+    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+   <path d="M22 16 Q18 8 25 7 Q32 8 29 17Z" fill="url(#${id}g)" stroke="${shade}"/>
+   <path d="M43 13 Q39 3 50 3 Q61 3 57 13Z" fill="url(#${id}g)" stroke="${shade}"/>
+   <path d="M71 16 Q68 7 77 7 Q84 8 78 18Z" fill="url(#${id}g)" stroke="${shade}"/>
+   <path d="M34 65 Q50 70 66 65" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
+  `;
+ }
+ if(type==="K"){
+  shape=`
+   <path d="M36 72 Q39 59 36 50 Q31 39 39 31
+   Q50 22 61 31 Q69 39 64 50 Q61 59 64 72Z"
+    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+   <path d="M50 5 L50 29 M39 17 L61 17"
+    stroke="${dark}" stroke-width="7" stroke-linecap="round"/>
+   <path d="M50 5 L50 29 M39 17 L61 17"
+    stroke="${shine}" stroke-width="2" stroke-linecap="round"/>
+  `;
+ }
 
-let state={
- coins:120,
- completed:[],
- unlocked:1,
- current:1
+ return `
+ <svg class="piece-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${shine}"/>
+    <stop offset=".22" stop-color="${dark}"/>
+    <stop offset=".53" stop-color="${mid}"/>
+    <stop offset=".78" stop-color="${shade}"/>
+    <stop offset="1" stop-color="${dark}"/>
+   </linearGradient>
+  </defs>
+  ${base}
+  ${shape}
+  <path d="M30 95 Q50 91 70 95" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
+ </svg>`;
+}
+
+/* =========================================
+   PUZZLE ENGINE
+========================================= */
+
+const SAVE_KEY="nexchess_v5";
+
+const puzzleData={
+ cols:4,rows:6,
+ pieces:[
+  {square:"A1",type:"K",color:"w"},
+  {square:"A2",type:"B",color:"w"},
+  {square:"C4",type:"Q",color:"w"},
+  {square:"D6",type:"K",color:"b"}
+ ],
+ answer:{from:"C4",to:"D5"}
 };
-let pieces=[],selected=null,legalMoves=[],solved=false;
-let history=[];
 
-const symbols={
- w:{K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙"},
- b:{K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"}
-};
+let state={coins:120,completed:[],unlocked:1};
+let pieces=[];
+let selected=null;
+let legalMoves=[];
+let solved=false;
 
-function loadState(){
+function load(){
  try{
   const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
   if(saved)state={...state,...saved};
  }catch(e){}
 }
-function saveState(){
+function save(){
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}
- catch(e){say("Penyimpanan perangkat tidak tersedia.");}
+ catch(e){say("Penyimpanan lokal tidak tersedia.","bad");}
 }
-function puzzle(){return puzzles[(state.current-1)%puzzles.length];}
-function xy(square){
- const p=puzzle();
- return {x:square.charCodeAt(0)-65,y:p.rows-Number(square.slice(1))};
+function position(s){
+ return {x:s.charCodeAt(0)-65,y:puzzleData.rows-Number(s.slice(1))};
 }
-function name(x,y){return String.fromCharCode(65+x)+(puzzle().rows-y);}
-function inside(x,y){return x>=0&&y>=0&&x<puzzle().cols&&y<puzzle().rows;}
+function coordinate(x,y){
+ return String.fromCharCode(65+x)+(puzzleData.rows-y);
+}
+function inside(x,y){
+ return x>=0&&y>=0&&x<puzzleData.cols&&y<puzzleData.rows;
+}
 function at(x,y){return pieces.find(p=>p.x===x&&p.y===y);}
-function atSquare(s){const p=xy(s);return at(p.x,p.y);}
-function say(text,type=""){
- const el=document.getElementById("message");
- el.textContent=text;
- el.className="message "+type;
-}
 function setup(){
- const p=puzzle();
- pieces=p.pieces.map(v=>{
-  const pos=xy(v.c);
-  return {x:pos.x,y:pos.y,t:v.t,s:v.s};
+ pieces=puzzleData.pieces.map(p=>{
+  const pos=position(p.square);
+  return {...pos,type:p.type,color:p.color};
  });
- selected=null;legalMoves=[];solved=false;history=[];
- document.getElementById("missionTitle").textContent=p.title;
- document.getElementById("missionText").textContent=p.description;
- document.getElementById("levelLabel").textContent="LEVEL "+String(state.current).padStart(3,"0");
- document.getElementById("boardSize").textContent=p.cols+" × "+p.rows;
+ selected=null;legalMoves=[];solved=false;
  document.getElementById("nextBtn").disabled=true;
  say("Pilih ratu putih, lalu temukan langkah skakmat.");
  render();
 }
+function say(text,type=""){
+ const el=document.getElementById("message");
+ el.textContent=text;el.className="message "+type;
+}
+function addMove(out,x,y){
+ if(!inside(x,y))return false;
+ const target=at(x,y);
+ if(target&&target.color===activeColor)return false;
+ out.push({x,y});
+ return !target;
+}
+let activeColor="w";
+
 function pseudoMoves(piece){
  const out=[],x=piece.x,y=piece.y;
- function add(a,b){
-  if(!inside(a,b))return false;
-  const target=at(a,b);
-  if(target&&target.s===piece.s)return false;
-  out.push({x:a,y:b});
-  return !target;
- }
- if(piece.t==="K"){
+ activeColor=piece.color;
+
+ if(piece.type==="K"){
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
-   if(dx||dy)add(x+dx,y+dy);
+   if(dx||dy)addMove(out,x+dx,y+dy);
   }
  }
- if(piece.t==="N"){
+ if(piece.type==="N"){
   [[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]]
-   .forEach(([dx,dy])=>add(x+dx,y+dy));
+   .forEach(([dx,dy])=>addMove(out,x+dx,y+dy));
  }
- if(["Q","R","B"].includes(piece.t)){
-  let dirs=[];
-  if(piece.t!=="B")dirs.push([1,0],[-1,0],[0,1],[0,-1]);
-  if(piece.t!=="R")dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+ if(["Q","R","B"].includes(piece.type)){
+  const dirs=[];
+  if(piece.type!=="B")dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+  if(piece.type!=="R")dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
   dirs.forEach(([dx,dy])=>{
    let a=x+dx,b=y+dy;
    while(inside(a,b)){
-    if(!add(a,b))break;
+    if(!addMove(out,a,b))break;
     a+=dx;b+=dy;
    }
   });
  }
- if(piece.t==="P"){
-  const d=piece.s==="w"?-1:1;
-  if(inside(x,y+d)&&!at(x,y+d))add(x,y+d);
+ if(piece.type==="P"){
+  const d=piece.color==="w"?-1:1;
+  if(inside(x,y+d)&&!at(x,y+d))out.push({x,y:y+d});
   for(const dx of [-1,1]){
-   if(inside(x+dx,y+d)){
-    const target=at(x+dx,y+d);
-    if(target&&target.s!==piece.s)add(x+dx,y+d);
-   }
+   const target=at(x+dx,y+d);
+   if(inside(x+dx,y+d)&&target&&target.color!==piece.color)
+    out.push({x:x+dx,y:y+d});
   }
  }
  return out;
 }
-function attacked(x,y,byColor){
+function attacked(x,y,color){
  for(const p of pieces){
-  if(p.s!==byColor)continue;
-  if(p.t==="P"){
-   const d=p.s==="w"?-1:1;
+  if(p.color!==color)continue;
+  if(p.type==="P"){
+   const d=p.color==="w"?-1:1;
    if(Math.abs(p.x-x)===1&&p.y+d===y)return true;
   }else if(pseudoMoves(p).some(m=>m.x===x&&m.y===y)){
    return true;
@@ -285,7 +380,7 @@ function attacked(x,y,byColor){
  }
  return false;
 }
-function king(color){return pieces.find(p=>p.t==="K"&&p.s===color);}
+function king(color){return pieces.find(p=>p.type==="K"&&p.color===color);}
 function inCheck(color){
  const k=king(color);
  if(!k)return true;
@@ -293,64 +388,69 @@ function inCheck(color){
 }
 function legalFor(piece){
  return pseudoMoves(piece).filter(move=>{
-  const originalX=piece.x,originalY=piece.y;
+  const oldX=piece.x,oldY=piece.y;
   const captured=at(move.x,move.y);
   pieces=pieces.filter(p=>p!==captured);
   piece.x=move.x;piece.y=move.y;
-  const safe=!inCheck(piece.s);
-  piece.x=originalX;piece.y=originalY;
+  const safe=!inCheck(piece.color);
+  piece.x=oldX;piece.y=oldY;
   if(captured)pieces.push(captured);
   return safe;
  });
 }
 function hasLegalMove(color){
- return pieces.some(p=>p.s===color&&legalFor(p).length>0);
+ return pieces.some(p=>p.color===color&&legalFor(p).length>0);
 }
 function checkmate(color){
  return inCheck(color)&&!hasLegalMove(color);
 }
+
+/* =========================================
+   BOARD DISPLAY
+========================================= */
+
 function render(){
- const p=puzzle(),board=document.getElementById("board");
- board.style.gridTemplateColumns=`repeat(${p.cols},1fr)`;
+ const board=document.getElementById("board");
+ board.style.gridTemplateColumns=`repeat(${puzzleData.cols},1fr)`;
  board.innerHTML="";
- for(let y=0;y<p.rows;y++){
-  for(let x=0;x<p.cols;x++){
+ for(let y=0;y<puzzleData.rows;y++){
+  for(let x=0;x<puzzleData.cols;x++){
    const sq=document.createElement("button");
    sq.className="square "+((x+y)%2===0?"light":"dark");
-   const piece=at(x,y);
+   const p=at(x,y);
    const chosen=selected&&selected.x===x&&selected.y===y;
    const target=legalMoves.some(m=>m.x===x&&m.y===y);
    if(chosen)sq.classList.add("selected");
-   if(target)sq.classList.add(piece?"capture":"target");
-   if(piece){
-    const span=document.createElement("span");
-    span.className="piece "+(piece.s==="w"?"white-piece":"black-piece");
-    span.textContent=symbols[piece.s][piece.t];
-    sq.appendChild(span);
-   }
+   if(target)sq.classList.add(p?"capture":"target");
+   if(p)sq.innerHTML=pieceSVG(p.color,p.type);
    const coord=document.createElement("span");
-   coord.className="coord";coord.textContent=name(x,y);
+   coord.className="coord";coord.textContent=coordinate(x,y);
    sq.appendChild(coord);
    sq.addEventListener("click",()=>clickSquare(x,y));
    board.appendChild(sq);
   }
  }
- document.getElementById("turn").textContent="PUTIH";
  document.getElementById("coins").textContent=state.coins;
- updateProgress();
+ document.getElementById("progressText").textContent=state.completed.length+" / 1000";
+ document.getElementById("progressFill").style.width=
+  Math.min(100,state.completed.length/1000*100)+"%";
+ document.getElementById("levelLabel").textContent="LEVEL 001";
+ document.getElementById("boardSize").textContent="Papan 4 × 6";
+ document.getElementById("turn").textContent="PUTIH";
 }
 function clickSquare(x,y){
  if(solved)return;
  const p=at(x,y);
  if(selected&&legalMoves.some(m=>m.x===x&&m.y===y)){
   const moving=at(selected.x,selected.y);
+  const from=coordinate(moving.x,moving.y);
   moving.x=x;moving.y=y;
   selected=null;legalMoves=[];
   render();
-  verifyMove(moving);
+  verifyMove(from,coordinate(x,y));
   return;
  }
- if(p&&p.s==="w"){
+ if(p&&p.color==="w"){
   selected={x,y};
   legalMoves=legalFor(p);
   say("Pilih kotak tujuan untuk bidakmu.");
@@ -360,87 +460,73 @@ function clickSquare(x,y){
  }
  render();
 }
-function verifyMove(moving){
- const answer=puzzle().answer;
- const actual=name(moving.x,moving.y);
- if(nameFromHistory(moving)!==answer.from||actual!==answer.to){
-  say("Belum tepat. Coba pikirkan kembali langkah terbaik.","bad");
+function verifyMove(from,to){
+ const answer=puzzleData.answer;
+ if(from!==answer.from||to!==answer.to){
+  say("Belum tepat. Coba lagi!","bad");
   setTimeout(()=>{
    if(!solved){
     setup();
-    say("Coba lagi. Kamu pasti bisa menemukan jawabannya.");
+    say("Coba cari langkah terbaik untuk ratu.");
    }
-  },850);
+  },900);
   return;
  }
  if(checkmate("b")){
   solved=true;
-  if(!state.completed.includes(state.current)){
-   state.completed.push(state.current);
+  if(!state.completed.includes(1)){
+   state.completed.push(1);
    state.coins+=20;
-   state.unlocked=Math.max(state.unlocked,state.current+1);
   }
-  saveState();
-  render();
-  say("SKAKMAT! Puzzle berhasil diselesaikan. +20 koin!","good");
-  document.getElementById("nextBtn").disabled=false;
+  save();render();
+  say("SKAKMAT! Kamu berhasil! Hadiah +20 koin.","good");
+  document.getElementById("nextBtn").disabled=true;
  }else{
   say("Langkah belum menghasilkan skakmat.","bad");
   setTimeout(setup,900);
  }
 }
-function nameFromHistory(piece){
- return puzzle().answer.from;
-}
-function updateProgress(){
- document.getElementById("progressText").textContent=
-  state.completed.length+" / 1000";
- document.getElementById("progressFill").style.width=
-  Math.min(100,state.completed.length/1000*100)+"%";
-}
-function showArchive(){
+
+/* =========================================
+   BUTTONS AND PROGRESS
+========================================= */
+
+document.getElementById("hintBtn").onclick=()=>{
+ if(solved)return;
+ if(state.coins<10){
+  say("Koin tidak cukup untuk membeli petunjuk.","bad");return;
+ }
+ state.coins-=10;save();render();
+ say("Petunjuk: gerakkan ratu dari C4 menuju D5.");
+};
+document.getElementById("resetBtn").onclick=()=>{
+ setup();
+};
+document.getElementById("archiveBtn").onclick=()=>{
  const box=document.getElementById("archive");
  box.hidden=!box.hidden;
- if(!box.hidden){
-  const list=document.getElementById("levelList");
-  list.innerHTML="";
-  for(let i=1;i<=20;i++){
-   const b=document.createElement("button");
-   b.className="level-button";
-   b.textContent=String(i).padStart(3,"0");
-   const done=state.completed.includes(i);
-   if(done)b.classList.add("done");
-   if(i===state.current)b.classList.add("current");
-   b.disabled=i>state.unlocked;
-   b.addEventListener("click",()=>{
-    state.current=i;
-    setup();
-    box.hidden=true;
-   });
-   list.appendChild(b);
+ const list=document.getElementById("levelList");
+ list.innerHTML="";
+ for(let i=1;i<=20;i++){
+  const b=document.createElement("button");
+  b.className="level-button";
+  b.textContent=String(i).padStart(3,"0");
+  if(state.completed.includes(i)){
+   b.classList.add("done");
+   b.textContent+=" ✓";
   }
+  b.disabled=i>1;
+  b.onclick=()=>{
+   setup();box.hidden=true;
+  };
+  list.appendChild(b);
  }
-}
-document.getElementById("hintBtn").addEventListener("click",()=>{
- if(solved)return;
- if(state.coins<10){say("Koin tidak cukup untuk membeli petunjuk.","bad");return;}
- state.coins-=10;saveState();
- document.getElementById("coins").textContent=state.coins;
- say("PETUNJUK: "+puzzle().hint);
-});
-document.getElementById("resetBtn").addEventListener("click",()=>{
- setup();
-});
-document.getElementById("archiveBtn").addEventListener("click",showArchive);
-document.getElementById("nextBtn").addEventListener("click",()=>{
- if(!solved)return;
- state.current++;
- state.unlocked=Math.max(state.unlocked,state.current);
- saveState();
- setup();
-});
-loadState();
-state.current=Math.min(Math.max(1,state.current),Math.max(1,state.unlocked));
+};
+document.getElementById("nextBtn").onclick=()=>{
+ say("Level berikutnya sedang dalam pengembangan.");
+};
+
+load();
 setup();
 </script>
 </body>
