@@ -8,13 +8,14 @@
 <title>NEXCHESS PUZZLE</title>
 <style>
 :root{
- --bg:#080e19;--panel:#111d30;--gold:#d9b365;
- --cream:#ead9b9;--brown:#896343;--muted:#9eacc0;
+ --bg:#090f1d;--gold:#d9b365;--cream:#ead9b9;
+ --brown:#896343;--muted:#9eacc0;
 }
 *{box-sizing:border-box}
 body{
- margin:0;background:radial-gradient(ellipse at 50% -20%,#263650,#080e19 65%);
- color:#f5eddf;font-family:Arial,sans-serif;min-height:100vh
+ margin:0;min-height:100vh;color:#f5eddf;
+ background:radial-gradient(ellipse at 50% -20%,#263650,#080e19 65%);
+ font-family:Arial,sans-serif
 }
 header{
  text-align:center;padding:18px 10px 15px;
@@ -44,9 +45,11 @@ main{max-width:570px;margin:auto;padding:17px 12px 35px}
 .turnrow{display:flex;justify-content:space-between;color:var(--muted);
  font-size:12px;margin-bottom:12px}
 .turnrow strong{color:var(--gold)}
-.board-wrap{max-width:430px;margin:auto;padding:5px;
+.board-wrap{
+ max-width:430px;margin:auto;padding:5px;
  background:linear-gradient(135deg,#f2d58d,#805b2c,#e9c779);
- border-radius:9px;box-shadow:0 8px 24px #0009}
+ border-radius:9px;box-shadow:0 8px 24px #0009
+}
 .board{
  display:grid;grid-template-columns:repeat(4,1fr);
  border:3px solid #4b3824;overflow:hidden
@@ -67,8 +70,7 @@ main{max-width:570px;margin:auto;padding:17px 12px 35px}
  content:"";position:absolute;inset:4px;
  border:4px solid #d95b50;border-radius:50%
 }
-.square:focus-visible{outline:3px solid #fff;z-index:3}
-.piece-svg{width:87%;height:90%;z-index:1;overflow:visible;
+.piece-svg{width:88%;height:91%;z-index:1;overflow:visible;
  filter:drop-shadow(0 4px 3px #0006);pointer-events:none}
 .coord{
  position:absolute;bottom:3px;right:4px;font-size:9px;
@@ -95,7 +97,7 @@ main{max-width:570px;margin:auto;padding:17px 12px 35px}
 .progress-head{display:flex;justify-content:space-between;
  font-size:11px;color:var(--muted);margin-bottom:8px}
 .track{height:8px;background:#29364b;border-radius:10px;overflow:hidden}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#b88a3e,#f4d78f)}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#b88a3e,#f4d78f);transition:width .4s}
 .archive{margin-top:14px;background:#0b1524;padding:12px;border-radius:10px}
 .archive h3{margin:0 0 10px;font-size:13px;color:var(--gold)}
 .level-list{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
@@ -103,8 +105,14 @@ main{max-width:570px;margin:auto;padding:17px 12px 35px}
  border:1px solid #3c4b60;border-radius:7px;font-size:12px}
 .level-button.done{color:#a7dda0;border-color:#71966b}
 .level-button:disabled{opacity:.35}
-footer{text-align:center;padding:22px 10px;color:#748197;
- font-size:10px;letter-spacing:3px}
+.victory{
+ animation:victoryPulse .7s ease-in-out 2;
+}
+@keyframes victoryPulse{
+ 0%,100%{box-shadow:0 0 0 #e8c16b00}
+ 50%{box-shadow:0 0 28px #e8c16baa}
+}
+footer{text-align:center;padding:22px 10px;color:#748197;font-size:10px;letter-spacing:3px}
 </style>
 </head>
 <body>
@@ -119,16 +127,16 @@ footer{text-align:center;padding:22px 10px;color:#748197;
   <div class="coins">◆ <span id="coins">120</span> COINS</div>
  </div>
 
- <section class="panel">
+ <section class="panel" id="gamePanel">
   <div class="mission">
    <small>♛ YOUR MISSION</small>
    <h2>Checkmate in 1</h2>
-   <p>Putuskan permainan dengan satu langkah putih. Temukan skakmat!</p>
+   <p>Temukan satu langkah putih yang menghasilkan skakmat.</p>
   </div>
 
   <div class="turnrow">
-   <span>Giliran: <strong id="turn">PUTIH</strong></span>
-   <span id="boardSize">Papan 4 × 6</span>
+   <span>Giliran: <strong>PUTIH</strong></span>
+   <span>Papan 4 × 6</span>
   </div>
 
   <div class="board-wrap">
@@ -141,6 +149,7 @@ footer{text-align:center;padding:22px 10px;color:#748197;
 
   <div class="controls">
    <button class="action primary" id="hintBtn">✦ PETUNJUK (10)</button>
+   <button class="action" id="undoBtn" disabled>↶ UNDO</button>
    <button class="action" id="resetBtn">↻ ULANGI PUZZLE</button>
    <button class="action" id="archiveBtn">▦ LEVEL ARCHIVE</button>
    <button class="action" id="nextBtn" disabled>LEVEL BERIKUTNYA →</button>
@@ -163,21 +172,16 @@ footer{text-align:center;padding:22px 10px;color:#748197;
 <footer>NEXCHESS PUZZLE · THINK · SOLVE · MASTER</footer>
 
 <script>
-/* =========================================
-   NEXCHESS CUSTOM 3D SVG CHESS PIECES
-========================================= */
-
+/* 3D SVG PIECES */
 let svgCounter=0;
 
 function pieceSVG(color,type){
- const id="piece"+(++svgCounter);
+ const id="nx"+(++svgCounter);
  const white=color==="w";
  const dark=white?"#fff0d0":"#414956";
  const mid=white?"#d8b77a":"#202936";
  const shade=white?"#896638":"#090e17";
  const shine=white?"#ffffff":"#aab3c1";
-
- let shape="";
 
  const base=`
  <ellipse cx="50" cy="108" rx="35" ry="7" fill="${shade}" opacity=".45"/>
@@ -186,93 +190,64 @@ function pieceSVG(color,type){
  <path d="M24 91 Q50 86 76 91 L73 97 Q50 102 27 97Z"
  fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
  <path d="M34 88 Q39 80 38 72 L62 72 Q61 80 66 88Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>`;
+
+ let shape="";
+ if(type==="P")shape=`
+ <path d="M39 75 Q42 67 40 61 L60 61 Q58 68 61 75Z"
  fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
- <ellipse cx="50" cy="88" rx="17" ry="4" fill="${dark}" opacity=".65"/>
- `;
+ <circle cx="50" cy="39" r="16" fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+ <ellipse cx="44" cy="32" rx="5" ry="8" fill="${shine}" opacity=".7"/>`;
 
- if(type==="P"){
-  shape=`
-   <path d="M39 75 Q42 67 40 61 L60 61 Q58 68 61 75Z"
-    fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
-   <circle cx="50" cy="39" r="16" fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
-   <ellipse cx="44" cy="32" rx="5" ry="8" fill="${shine}" opacity=".7"/>
-  `;
- }
- if(type==="R"){
-  shape=`
-   <path d="M27 34 L27 18 L38 18 L38 26 L46 26 L46 17 L55 17 L55 26 L63 26 L63 18 L74 18 L74 34 L69 39 L69 72 L31 72 L31 39Z"
-    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
-   <path d="M31 39 Q50 44 69 39 M32 69 L68 69" fill="none" stroke="${shine}" stroke-width="2" opacity=".65"/>
-  `;
- }
- if(type==="B"){
-  shape=`
-   <path d="M50 14 C65 25 69 38 60 52 L65 72 L35 72 L40 52 C31 38 35 25 50 14Z"
-    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
-   <path d="M44 24 L56 43" stroke="${shade}" stroke-width="4"/>
-   <path d="M47 20 L58 39" stroke="${shine}" stroke-width="2" opacity=".8"/>
-   <circle cx="50" cy="13" r="4" fill="${dark}"/>
-  `;
- }
- if(type==="N"){
-  shape=`
-   <path d="M29 76 Q25 59 31 45 Q35 35 47 31
-   Q48 20 61 15 Q59 27 70 31
-   Q79 39 72 50 Q67 58 69 76Z"
-    fill="url(#${id}g)" stroke="${shade}" stroke-width="2.5"/>
-   <path d="M48 31 Q57 36 66 35 Q61 43 48 43Z"
-    fill="${dark}" opacity=".55"/>
-   <circle cx="60" cy="31" r="2.5" fill="${shade}"/>
-   <path d="M32 54 Q47 47 66 54" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
-   <path d="M45 17 L39 7 L51 13Z" fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>
-  `;
- }
- if(type==="Q"){
-  shape=`
-   <path d="M29 34 L21 17 L38 27 L50 10 L62 27 L79 17 L71 36 L67 72 L33 72Z"
-    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
-   <path d="M22 16 Q18 8 25 7 Q32 8 29 17Z" fill="url(#${id}g)" stroke="${shade}"/>
-   <path d="M43 13 Q39 3 50 3 Q61 3 57 13Z" fill="url(#${id}g)" stroke="${shade}"/>
-   <path d="M71 16 Q68 7 77 7 Q84 8 78 18Z" fill="url(#${id}g)" stroke="${shade}"/>
-   <path d="M34 65 Q50 70 66 65" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
-  `;
- }
- if(type==="K"){
-  shape=`
-   <path d="M36 72 Q39 59 36 50 Q31 39 39 31
-   Q50 22 61 31 Q69 39 64 50 Q61 59 64 72Z"
-    fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
-   <path d="M50 5 L50 29 M39 17 L61 17"
-    stroke="${dark}" stroke-width="7" stroke-linecap="round"/>
-   <path d="M50 5 L50 29 M39 17 L61 17"
-    stroke="${shine}" stroke-width="2" stroke-linecap="round"/>
-  `;
- }
+ if(type==="R")shape=`
+ <path d="M27 34 L27 18 L38 18 L38 26 L46 26 L46 17 L55 17 L55 26 L63 26 L63 18 L74 18 L74 34 L69 39 L69 72 L31 72 L31 39Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+ <path d="M31 39 Q50 44 69 39 M32 69 L68 69" fill="none" stroke="${shine}" stroke-width="2" opacity=".65"/>`;
 
- return `
- <svg class="piece-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-   <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${shine}"/>
-    <stop offset=".22" stop-color="${dark}"/>
-    <stop offset=".53" stop-color="${mid}"/>
-    <stop offset=".78" stop-color="${shade}"/>
-    <stop offset="1" stop-color="${dark}"/>
-   </linearGradient>
-  </defs>
-  ${base}
-  ${shape}
-  <path d="M30 95 Q50 91 70 95" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
+ if(type==="B")shape=`
+ <path d="M50 14 C65 25 69 38 60 52 L65 72 L35 72 L40 52 C31 38 35 25 50 14Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+ <path d="M44 24 L56 43" stroke="${shade}" stroke-width="4"/>
+ <path d="M47 20 L58 39" stroke="${shine}" stroke-width="2" opacity=".8"/>
+ <circle cx="50" cy="13" r="4" fill="${dark}"/>`;
+
+ if(type==="N")shape=`
+ <path d="M29 76 Q25 59 31 45 Q35 35 47 31 Q48 20 61 15 Q59 27 70 31 Q79 39 72 50 Q67 58 69 76Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="2.5"/>
+ <path d="M48 31 Q57 36 66 35 Q61 43 48 43Z" fill="${dark}" opacity=".55"/>
+ <circle cx="60" cy="31" r="2.5" fill="${shade}"/>
+ <path d="M32 54 Q47 47 66 54" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
+ <path d="M45 17 L39 7 L51 13Z" fill="url(#${id}g)" stroke="${shade}" stroke-width="1.5"/>`;
+
+ if(type==="Q")shape=`
+ <path d="M29 34 L21 17 L38 27 L50 10 L62 27 L79 17 L71 36 L67 72 L33 72Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+ <path d="M22 16 Q18 8 25 7 Q32 8 29 17Z" fill="url(#${id}g)" stroke="${shade}"/>
+ <path d="M43 13 Q39 3 50 3 Q61 3 57 13Z" fill="url(#${id}g)" stroke="${shade}"/>
+ <path d="M71 16 Q68 7 77 7 Q84 8 78 18Z" fill="url(#${id}g)" stroke="${shade}"/>
+ <path d="M34 65 Q50 70 66 65" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>`;
+
+ if(type==="K")shape=`
+ <path d="M36 72 Q39 59 36 50 Q31 39 39 31 Q50 22 61 31 Q69 39 64 50 Q61 59 64 72Z"
+ fill="url(#${id}g)" stroke="${shade}" stroke-width="2"/>
+ <path d="M50 5 L50 29 M39 17 L61 17" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>
+ <path d="M50 5 L50 29 M39 17 L61 17" stroke="${shine}" stroke-width="2" stroke-linecap="round"/>`;
+
+ return `<svg class="piece-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0" stop-color="${shine}"/>
+ <stop offset=".22" stop-color="${dark}"/>
+ <stop offset=".53" stop-color="${mid}"/>
+ <stop offset=".78" stop-color="${shade}"/>
+ <stop offset="1" stop-color="${dark}"/>
+ </linearGradient></defs>${base}${shape}
+ <path d="M30 95 Q50 91 70 95" fill="none" stroke="${shine}" stroke-width="2" opacity=".7"/>
  </svg>`;
 }
 
-/* =========================================
-   PUZZLE ENGINE
-========================================= */
-
-const SAVE_KEY="nexchess_v5";
-
-const puzzleData={
+/* PUZZLE DATA */
+const SAVE_KEY="nexchess_v6";
+const puzzle={
  cols:4,rows:6,
  pieces:[
   {square:"A1",type:"K",color:"w"},
@@ -284,10 +259,8 @@ const puzzleData={
 };
 
 let state={coins:120,completed:[],unlocked:1};
-let pieces=[];
-let selected=null;
-let legalMoves=[];
-let solved=false;
+let pieces=[],selected=null,legalMoves=[],solved=false;
+let undoState=null;
 
 function load(){
  try{
@@ -299,51 +272,44 @@ function save(){
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}
  catch(e){say("Penyimpanan lokal tidak tersedia.","bad");}
 }
-function position(s){
- return {x:s.charCodeAt(0)-65,y:puzzleData.rows-Number(s.slice(1))};
+function pos(s){
+ return {x:s.charCodeAt(0)-65,y:puzzle.rows-Number(s.slice(1))};
 }
-function coordinate(x,y){
- return String.fromCharCode(65+x)+(puzzleData.rows-y);
-}
-function inside(x,y){
- return x>=0&&y>=0&&x<puzzleData.cols&&y<puzzleData.rows;
-}
+function coord(x,y){return String.fromCharCode(65+x)+(puzzle.rows-y);}
+function inside(x,y){return x>=0&&y>=0&&x<puzzle.cols&&y<puzzle.rows;}
 function at(x,y){return pieces.find(p=>p.x===x&&p.y===y);}
-function setup(){
- pieces=puzzleData.pieces.map(p=>{
-  const pos=position(p.square);
-  return {...pos,type:p.type,color:p.color};
- });
- selected=null;legalMoves=[];solved=false;
- document.getElementById("nextBtn").disabled=true;
- say("Pilih ratu putih, lalu temukan langkah skakmat.");
- render();
-}
+
 function say(text,type=""){
  const el=document.getElementById("message");
  el.textContent=text;el.className="message "+type;
 }
-function addMove(out,x,y){
- if(!inside(x,y))return false;
- const target=at(x,y);
- if(target&&target.color===activeColor)return false;
- out.push({x,y});
- return !target;
+function setup(){
+ pieces=puzzle.pieces.map(p=>({...pos(p.square),type:p.type,color:p.color}));
+ selected=null;legalMoves=[];solved=false;undoState=null;
+ document.getElementById("undoBtn").disabled=true;
+ document.getElementById("nextBtn").disabled=true;
+ document.getElementById("gamePanel").classList.remove("victory");
+ render();
+ say("Pilih ratu putih, lalu temukan langkah skakmat.");
 }
-let activeColor="w";
 
+/* MOVE RULES */
 function pseudoMoves(piece){
  const out=[],x=piece.x,y=piece.y;
- activeColor=piece.color;
-
+ const add=(a,b)=>{
+  if(!inside(a,b))return false;
+  const target=at(a,b);
+  if(target&&target.color===piece.color)return false;
+  out.push({x:a,y:b});
+  return !target;
+ };
  if(piece.type==="K"){
-  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
-   if(dx||dy)addMove(out,x+dx,y+dy);
-  }
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)
+   if(dx||dy)add(x+dx,y+dy);
  }
  if(piece.type==="N"){
   [[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]]
-   .forEach(([dx,dy])=>addMove(out,x+dx,y+dy));
+   .forEach(([dx,dy])=>add(x+dx,y+dy));
  }
  if(["Q","R","B"].includes(piece.type)){
   const dirs=[];
@@ -352,7 +318,7 @@ function pseudoMoves(piece){
   dirs.forEach(([dx,dy])=>{
    let a=x+dx,b=y+dy;
    while(inside(a,b)){
-    if(!addMove(out,a,b))break;
+    if(!add(a,b))break;
     a+=dx;b+=dy;
    }
   });
@@ -374,26 +340,22 @@ function attacked(x,y,color){
   if(p.type==="P"){
    const d=p.color==="w"?-1:1;
    if(Math.abs(p.x-x)===1&&p.y+d===y)return true;
-  }else if(pseudoMoves(p).some(m=>m.x===x&&m.y===y)){
-   return true;
-  }
+  }else if(pseudoMoves(p).some(m=>m.x===x&&m.y===y))return true;
  }
  return false;
 }
 function king(color){return pieces.find(p=>p.type==="K"&&p.color===color);}
 function inCheck(color){
  const k=king(color);
- if(!k)return true;
- return attacked(k.x,k.y,color==="w"?"b":"w");
+ return !k||attacked(k.x,k.y,color==="w"?"b":"w");
 }
 function legalFor(piece){
  return pseudoMoves(piece).filter(move=>{
-  const oldX=piece.x,oldY=piece.y;
-  const captured=at(move.x,move.y);
+  const ox=piece.x,oy=piece.y,captured=at(move.x,move.y);
   pieces=pieces.filter(p=>p!==captured);
   piece.x=move.x;piece.y=move.y;
   const safe=!inCheck(piece.color);
-  piece.x=oldX;piece.y=oldY;
+  piece.x=ox;piece.y=oy;
   if(captured)pieces.push(captured);
   return safe;
  });
@@ -401,31 +363,25 @@ function legalFor(piece){
 function hasLegalMove(color){
  return pieces.some(p=>p.color===color&&legalFor(p).length>0);
 }
-function checkmate(color){
- return inCheck(color)&&!hasLegalMove(color);
-}
+function checkmate(color){return inCheck(color)&&!hasLegalMove(color);}
 
-/* =========================================
-   BOARD DISPLAY
-========================================= */
-
+/* BOARD */
 function render(){
  const board=document.getElementById("board");
- board.style.gridTemplateColumns=`repeat(${puzzleData.cols},1fr)`;
+ board.style.gridTemplateColumns=`repeat(${puzzle.cols},1fr)`;
  board.innerHTML="";
- for(let y=0;y<puzzleData.rows;y++){
-  for(let x=0;x<puzzleData.cols;x++){
+ for(let y=0;y<puzzle.rows;y++){
+  for(let x=0;x<puzzle.cols;x++){
    const sq=document.createElement("button");
    sq.className="square "+((x+y)%2===0?"light":"dark");
    const p=at(x,y);
-   const chosen=selected&&selected.x===x&&selected.y===y;
+   if(selected&&selected.x===x&&selected.y===y)sq.classList.add("selected");
    const target=legalMoves.some(m=>m.x===x&&m.y===y);
-   if(chosen)sq.classList.add("selected");
    if(target)sq.classList.add(p?"capture":"target");
    if(p)sq.innerHTML=pieceSVG(p.color,p.type);
-   const coord=document.createElement("span");
-   coord.className="coord";coord.textContent=coordinate(x,y);
-   sq.appendChild(coord);
+   const label=document.createElement("span");
+   label.className="coord";label.textContent=coord(x,y);
+   sq.appendChild(label);
    sq.addEventListener("click",()=>clickSquare(x,y));
    board.appendChild(sq);
   }
@@ -434,74 +390,76 @@ function render(){
  document.getElementById("progressText").textContent=state.completed.length+" / 1000";
  document.getElementById("progressFill").style.width=
   Math.min(100,state.completed.length/1000*100)+"%";
- document.getElementById("levelLabel").textContent="LEVEL 001";
- document.getElementById("boardSize").textContent="Papan 4 × 6";
- document.getElementById("turn").textContent="PUTIH";
 }
 function clickSquare(x,y){
  if(solved)return;
  const p=at(x,y);
  if(selected&&legalMoves.some(m=>m.x===x&&m.y===y)){
-  const moving=at(selected.x,selected.y);
-  const from=coordinate(moving.x,moving.y);
-  moving.x=x;moving.y=y;
-  selected=null;legalMoves=[];
-  render();
-  verifyMove(from,coordinate(x,y));
-  return;
+  makeMove(x,y);return;
  }
  if(p&&p.color==="w"){
-  selected={x,y};
-  legalMoves=legalFor(p);
+  selected={x,y};legalMoves=legalFor(p);
   say("Pilih kotak tujuan untuk bidakmu.");
  }else{
   selected=null;legalMoves=[];
-  say("Pilih bidak putih yang ingin digerakkan.");
+  say("Pilih salah satu bidak putih.");
  }
  render();
 }
-function verifyMove(from,to){
- const answer=puzzleData.answer;
- if(from!==answer.from||to!==answer.to){
-  say("Belum tepat. Coba lagi!","bad");
-  setTimeout(()=>{
-   if(!solved){
-    setup();
-    say("Coba cari langkah terbaik untuk ratu.");
-   }
-  },900);
-  return;
- }
- if(checkmate("b")){
+
+/* UNDO AND PUZZLE VALIDATION */
+function makeMove(x,y){
+ const moving=at(selected.x,selected.y);
+ const from=coord(moving.x,moving.y);
+ undoState={
+  pieces:JSON.parse(JSON.stringify(pieces)),
+  coins:state.coins,
+  completed:[...state.completed]
+ };
+ moving.x=x;moving.y=y;
+ const to=coord(x,y);
+ selected=null;legalMoves=[];
+ document.getElementById("undoBtn").disabled=false;
+ render();
+
+ if(from===puzzle.answer.from&&to===puzzle.answer.to&&checkmate("b")){
   solved=true;
   if(!state.completed.includes(1)){
    state.completed.push(1);
    state.coins+=20;
   }
+  state.unlocked=Math.max(state.unlocked,2);
   save();render();
-  say("SKAKMAT! Kamu berhasil! Hadiah +20 koin.","good");
-  document.getElementById("nextBtn").disabled=true;
+  say("SKAKMAT! Puzzle berhasil diselesaikan. Hadiah +20 koin!","good");
+  document.getElementById("gamePanel").classList.add("victory");
  }else{
-  say("Langkah belum menghasilkan skakmat.","bad");
-  setTimeout(setup,900);
+  say("Langkah belum tepat. Kamu bisa memakai UNDO untuk mencoba lagi.","bad");
  }
 }
+function undo(){
+ if(!undoState)return;
+ pieces=JSON.parse(JSON.stringify(undoState.pieces));
+ state.coins=undoState.coins;
+ state.completed=[...undoState.completed];
+ undoState=null;selected=null;legalMoves=[];solved=false;
+ save();render();
+ document.getElementById("undoBtn").disabled=true;
+ document.getElementById("gamePanel").classList.remove("victory");
+ say("Langkah dibatalkan. Coba lagi!");
+}
 
-/* =========================================
-   BUTTONS AND PROGRESS
-========================================= */
+/* CONTROLS */
+document.getElementById("undoBtn").onclick=undo;
 
 document.getElementById("hintBtn").onclick=()=>{
  if(solved)return;
- if(state.coins<10){
-  say("Koin tidak cukup untuk membeli petunjuk.","bad");return;
- }
+ if(state.coins<10){say("Koin tidak cukup untuk petunjuk.","bad");return;}
  state.coins-=10;save();render();
  say("Petunjuk: gerakkan ratu dari C4 menuju D5.");
 };
-document.getElementById("resetBtn").onclick=()=>{
- setup();
-};
+
+document.getElementById("resetBtn").onclick=setup;
+
 document.getElementById("archiveBtn").onclick=()=>{
  const box=document.getElementById("archive");
  box.hidden=!box.hidden;
@@ -512,18 +470,19 @@ document.getElementById("archiveBtn").onclick=()=>{
   b.className="level-button";
   b.textContent=String(i).padStart(3,"0");
   if(state.completed.includes(i)){
-   b.classList.add("done");
-   b.textContent+=" ✓";
+   b.classList.add("done");b.textContent+=" ✓";
   }
-  b.disabled=i>1;
+  b.disabled=i>state.unlocked;
   b.onclick=()=>{
-   setup();box.hidden=true;
+   if(i===1){setup();box.hidden=true;}
+   else say("Puzzle level ini belum tersedia.");
   };
   list.appendChild(b);
  }
 };
+
 document.getElementById("nextBtn").onclick=()=>{
- say("Level berikutnya sedang dalam pengembangan.");
+ say("Level berikutnya sedang disiapkan.");
 };
 
 load();
