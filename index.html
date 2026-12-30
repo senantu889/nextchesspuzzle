@@ -1,150 +1,379 @@
 
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080d18">
+<meta name="theme-color" content="#090f1d">
 <title>NEXCHESS PUZZLE</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:#080d18;color:#f5ead1;font-family:Arial,sans-serif;padding:22px 16px 35px}
-.app{max-width:440px;margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}
-.brand{color:#eac56e;font-weight:bold;letter-spacing:2px}
-.coins{border:1px solid #947039;border-radius:25px;padding:9px 14px;color:#f0c76b;font-weight:bold}
-.logo{text-align:center;margin-bottom:28px}
-.knight{font-size:68px;color:#e8bd62;text-shadow:0 0 25px #a77c32}
-.logo h1{color:#eac56e;font-family:Georgia,serif;font-size:34px;letter-spacing:3px;margin-top:5px}
-.subtitle{color:#c9b991;letter-spacing:7px;font-size:12px;margin-top:8px}
-.progress{text-align:center;margin:25px 0 18px;color:#c9b991;font-size:13px;letter-spacing:1px}
-.progress-bar{height:5px;background:#263044;border-radius:10px;margin-top:12px;overflow:hidden}
-.progress-fill{height:100%;width:0.1%;background:#d9ad55}
-.board-card{background:#111a2a;border:1px solid #80612f;border-radius:15px;padding:14px;margin-top:24px}
-.board-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;color:#eac56e;font-size:13px}
-.board{display:grid;grid-template-columns:repeat(var(--cols),1fr);overflow:hidden;border-radius:5px;width:100%;margin:auto}
-.square{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(25px,8vw,43px);position:relative}
-.light{background:#e8d3ad}
-.dark{background:#99734b}
-.hole{background:#080d18;border:1px solid #172033}
-.piece{cursor:pointer;user-select:none}
-.selected{box-shadow:inset 0 0 0 4px #e9bd60}
-.board-note{text-align:center;color:#92866e;font-size:11px;margin-top:12px}
-.main-button{width:100%;padding:17px;border:1px solid #f5d58a;border-radius:12px;background:linear-gradient(135deg,#f5d58a,#b98532);color:#17120a;font-weight:bold;font-size:17px;cursor:pointer;margin-top:20px}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
-.menu button{background:#111a2a;color:#eac56e;border:1px solid #80612f;border-radius:11px;padding:15px 8px;font-weight:bold;cursor:pointer}
-.menu button:active,.main-button:active{transform:scale(.98)}
-.info{background:#111a2a;border:1px solid #28344a;border-radius:12px;padding:15px;margin-top:20px;text-align:center;color:#b8ad96;font-size:13px;line-height:1.7}
-.footer{text-align:center;color:#80745f;font-size:10px;letter-spacing:3px;margin-top:28px}
-.message{text-align:center;color:#eac56e;font-size:13px;margin-top:13px;min-height:18px}
-@media(max-width:350px){.logo h1{font-size:28px}.square{font-size:27px}}
+:root{
+  --bg:#090f1d;--panel:#111b2c;--gold:#d6ad59;
+  --cream:#eadfc8;--brown:#94714d;--text:#f4eee2;
+  --muted:#9ba8ba;--green:#8cbd85;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(circle at top,#1b2940,#090f1d 60%);
+  color:var(--text);font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+  padding:19px 16px 13px;text-align:center;
+  border-bottom:1px solid #263247;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:4px;color:var(--gold)}
+.subtitle{font-size:10px;letter-spacing:4px;color:#aeb9c8;margin-top:5px}
+main{max-width:620px;margin:auto;padding:17px 13px 35px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.level{font-size:13px;color:var(--gold);font-weight:bold;letter-spacing:1px}
+.coins{font-size:13px;color:var(--gold)}
+.panel{
+  background:linear-gradient(145deg,#152238,#101827);
+  border:1px solid #283750;border-radius:15px;padding:15px;
+  box-shadow:0 12px 30px #0005;
+}
+.turnrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.turn{font-size:13px;color:var(--muted)}
+.turn strong{color:var(--gold)}
+.board-wrap{width:100%;max-width:440px;margin:0 auto}
+.board{
+  display:grid;gap:0;border:3px solid #bd9854;
+  border-radius:4px;overflow:hidden;box-shadow:0 8px 24px #0008;
+  width:100%;
+}
+.square{
+  position:relative;aspect-ratio:1;display:flex;
+  align-items:center;justify-content:center;min-width:0;
+  border:0;padding:0;cursor:pointer;
+}
+.light{background:var(--cream)}
+.dark{background:var(--brown)}
+.square.selected{outline:3px solid #f4ca62;outline-offset:-3px;z-index:2}
+.square.target:after{
+  content:"";position:absolute;width:24%;height:24%;
+  background:#4e9c61b8;border-radius:50%;pointer-events:none;
+}
+.square.capture:after{
+  content:"";position:absolute;inset:4px;
+  border:4px solid #d65c52;border-radius:50%;pointer-events:none;
+}
+.square.hole{
+  background:repeating-linear-gradient(135deg,#151b27,#151b27 5px,#222d3d 5px,#222d3d 10px);
+  cursor:not-allowed;
+}
+.piece{
+  font-family:"Arial Unicode MS","Segoe UI Symbol",serif;
+  font-size:clamp(25px,8vw,48px);line-height:1;
+  z-index:1;user-select:none;filter:drop-shadow(0 2px 2px #0006);
+}
+.white-piece{color:#fff8e9;text-shadow:0 1px 2px #665b4b}
+.black-piece{color:#202633;text-shadow:0 1px 2px #fff4}
+.coord{
+  position:absolute;font-size:9px;font-weight:bold;opacity:.65;
+  bottom:3px;right:4px;pointer-events:none;
+}
+.light .coord{color:#59452f}.dark .coord{color:#f6e5c9}
+.hole-label{font-size:11px;color:#9ba8ba;letter-spacing:1px}
+.legend{
+  display:flex;justify-content:center;gap:14px;flex-wrap:wrap;
+  margin:13px 0 5px;font-size:11px;color:var(--muted)
+}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.message{
+  text-align:center;min-height:35px;padding:13px 4px 3px;
+  color:var(--muted);font-size:13px;line-height:1.5;
+}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}
+button.action{
+  border:1px solid #34445d;background:#17243a;color:var(--text);
+  padding:12px 8px;border-radius:9px;font-weight:bold;font-size:12px;
+  cursor:pointer;
+}
+button.action.primary{background:linear-gradient(135deg,#e4c477,#b88b3e);color:#172033;border:0}
+button.action:active{transform:scale(.98)}
+button.action:disabled{opacity:.4;cursor:not-allowed}
+.info{
+  margin-top:15px;padding:13px;background:#0c1524;border-radius:10px;
+  color:var(--muted);font-size:12px;line-height:1.7;
+}
+.info strong{color:var(--gold)}
+footer{text-align:center;padding:22px 10px;color:#66758a;font-size:10px;letter-spacing:2px}
+@media(min-width:500px){main{padding-top:24px}.panel{padding:20px}}
 </style>
 </head>
 <body>
-<main class="app">
 <header>
-<div class="brand">NEXCHESS</div>
-<div class="coins">🪙 120</div>
+  <div class="logo">♞ NEXCHESS</div>
+  <div class="subtitle">THINK • SOLVE • MASTER</div>
 </header>
 
-<section class="logo">
-<div class="knight">♞</div>
-<h1>NEXCHESS</h1>
-<div class="subtitle">P U Z Z L E</div>
-</section>
+<main>
+  <div class="topline">
+    <div class="level">PUZZLE LEVEL 001</div>
+    <div class="coins">◆ <span id="coins">120</span> COINS</div>
+  </div>
 
-<section class="progress">
-<div id="levelText">LEVEL 001 / 1000</div>
-<div class="progress-bar"><div class="progress-fill"></div></div>
-</section>
+  <section class="panel">
+    <div class="turnrow">
+      <div class="turn">Giliran: <strong id="turn">PUTIH</strong></div>
+      <div class="turn" id="boardSize">Papan 4 × 6</div>
+    </div>
 
-<section class="board-card">
-<div class="board-heading">
-<span>CHESS PUZZLE</span>
-<span id="boardSize">4 × 6</span>
-</div>
-<div class="board" id="board"></div>
-<div class="board-note" id="boardNote">Contoh papan dinamis NEXCHESS</div>
-</section>
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
 
-<button class="main-button" onclick="nextBoard()">▶ &nbsp; COBA PAPAN BERIKUTNYA</button>
+    <div class="legend">
+      <span><i class="dot" style="background:#eadfc8"></i> Kotak terang</span>
+      <span><i class="dot" style="background:#94714d"></i> Kotak gelap</span>
+      <span><i class="dot" style="background:#222d3d"></i> Lubang</span>
+    </div>
 
-<nav class="menu">
-<button onclick="showMessage('Fitur level akan kita bangun berikutnya.')">▦ &nbsp; LEVELS</button>
-<button onclick="showMessage('Toko koin dan petunjuk akan kita bangun berikutnya.')">🛒 &nbsp; SHOP</button>
-</nav>
+    <div class="message" id="message">
+      Pilih salah satu bidak putih untuk mulai bermain.
+    </div>
 
-<div class="message" id="message"></div>
+    <div class="controls">
+      <button class="action primary" id="undoBtn">↶ UNDO</button>
+      <button class="action" id="resetBtn">⟳ RESET</button>
+      <button class="action" id="boardBtn">▦ GANTI PAPAN</button>
+      <button class="action" id="hintBtn">? PETUNJUK</button>
+    </div>
 
-<section class="info">
-<strong style="color:#eac56e">THINK • SOLVE • MASTER</strong>
-<br>Jelajahi berbagai bentuk papan dan tantangan catur.
-<br><span style="color:#d5ad61">1.000 LEVEL PUZZLE</span>
-</section>
-
-<footer class="footer">NEXCHESS PUZZLE</footer>
+    <div class="info">
+      <strong>Cara bermain</strong><br>
+      1. Sentuh bidak yang ingin kamu gerakkan.<br>
+      2. Kotak hijau menunjukkan langkah yang tersedia.<br>
+      3. Sentuh kotak tujuan untuk memindahkan bidak.<br>
+      4. Giliran putih dan hitam berjalan bergantian.<br>
+      5. Lubang tidak bisa ditempati. Kuda dapat melompati lubang.
+    </div>
+  </section>
 </main>
 
-<script>
-const board=document.getElementById("board");
-const boardSize=document.getElementById("boardSize");
-const boardNote=document.getElementById("boardNote");
+<footer>NEXCHESS PUZZLE • EARLY DEVELOPMENT</footer>
 
-const examples=[
-{rows:6,cols:4,holes:[],pieces:{0:"♜",3:"♚",5:"♟",10:"♕",12:"♔"}},
-{rows:6,cols:3,holes:[4,10],pieces:{0:"♜",2:"♚",7:"♕",15:"♔"}},
-{rows:7,cols:5,holes:[6,12,23],pieces:{1:"♜",4:"♚",11:"♕",28:"♔"}},
-{rows:8,cols:6,holes:[8,9,20,27],pieces:{0:"♜",5:"♚",16:"♕",41:"♔"}}
+<script>
+const layouts = [
+  {cols:4,rows:6,holes:["B3","C4"]},
+  {cols:5,rows:7,holes:["B3","D4"]},
+  {cols:6,rows:8,holes:["B3","E4","C6"]}
 ];
 
-let currentExample=0;
+let layoutIndex=0;
+let pieces=[];
+let selected=null;
+let legalMoves=[];
+let turn="w";
+let history=[];
+let coins=120;
 
-function showBoard(example){
-board.innerHTML="";
-board.style.setProperty("--cols",example.cols);
-boardSize.textContent=example.cols+" × "+example.rows;
+const glyph={
+  w:{K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙"},
+  b:{K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"}
+};
 
-for(let row=0;row<example.rows;row++){
-for(let col=0;col<example.cols;col++){
-const index=row*example.cols+col;
-const square=document.createElement("div");
+function currentLayout(){return layouts[layoutIndex]}
+function coordToPos(s){
+  const l=currentLayout();
+  const c=s.charCodeAt(0)-65;
+  const rank=parseInt(s.slice(1),10);
+  return {c,r:l.rows-rank};
+}
+function posToCoord(c,r){
+  return String.fromCharCode(65+c)+(currentLayout().rows-r);
+}
+function isHole(c,r){
+  return currentLayout().holes.some(h=>{
+    const p=coordToPos(h);return p.c===c&&p.r===r;
+  });
+}
+function pieceAt(c,r){
+  return pieces.find(p=>p.c===c&&p.r===r);
+}
+function addPiece(color,type,square){
+  const p=coordToPos(square);
+  if(p.c>=0&&p.c<currentLayout().cols&&p.r>=0&&p.r<currentLayout().rows&&!isHole(p.c,p.r)){
+    pieces.push({color,type,c:p.c,r:p.r,moved:false});
+  }
+}
+function setup(){
+  const l=currentLayout();
+  pieces=[];
+  selected=null;legalMoves=[];turn="w";history=[];
+  addPiece("w","K","A1");
+  addPiece("w","R","A2");
+  addPiece("w","N","B1");
+  addPiece("w","P","C2");
+  addPiece("b","K",String.fromCharCode(64+l.cols)+l.rows);
+  addPiece("b","R",String.fromCharCode(64+l.cols)+(l.rows-1));
+  addPiece("b","N",String.fromCharCode(63+l.cols)+l.rows);
+  addPiece("b","P",String.fromCharCode(62+l.cols)+(l.rows-1));
+  render();
+  say("Pilih salah satu bidak putih untuk mulai bermain.");
+}
+function inside(c,r){
+  return c>=0&&r>=0&&c<currentLayout().cols&&r<currentLayout().rows;
+}
+function addMove(out,c,r){
+  if(!inside(c,r)||isHole(c,r))return false;
+  const target=pieceAt(c,r);
+  if(target&&target.color===turn)return false;
+  out.push({c,r});
+  return !target;
+}
+function getMoves(p){
+  const out=[];
+  const c=p.c,r=p.r;
+  if(p.type==="N"){
+    const jumps=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+    jumps.forEach(([dc,dr])=>addMove(out,c+dc,r+dr));
+  }
+  if(p.type==="K"){
+    for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++){
+      if(dc||dr)addMove(out,c+dc,r+dr);
+    }
+  }
+  if(["R","B","Q"].includes(p.type)){
+    const dirs=[];
+    if(["R","Q"].includes(p.type))dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+    if(["B","Q"].includes(p.type))dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+    dirs.forEach(([dc,dr])=>{
+      let x=c+dc,y=r+dr;
+      while(inside(x,y)&&!isHole(x,y)){
+        const keepGoing=addMove(out,x,y);
+        if(!keepGoing)break;
+        x+=dc;y+=dr;
+      }
+    });
+  }
+  if(p.type==="P"){
+    const dir=p.color==="w"?-1:1;
+    const oneR=r+dir;
+    if(inside(c,oneR)&&!isHole(c,oneR)&&!pieceAt(c,oneR)){
+      out.push({c,r:oneR});
+      const startRow=p.color==="w"?currentLayout().rows-2:1;
+      const twoR=r+dir*2;
+      if(r===startRow&&inside(c,twoR)&&!isHole(c,twoR)&&!pieceAt(c,twoR)){
+        out.push({c,r:twoR});
+      }
+    }
+    [-1,1].forEach(dc=>{
+      const x=c+dc,y=r+dir;
+      if(inside(x,y)&&!isHole(x,y)){
+        const target=pieceAt(x,y);
+        if(target&&target.color!==p.color)out.push({c:x,r:y});
+      }
+    });
+  }
+  return out;
+}
+function saveHistory(){
+  history.push({
+    pieces:JSON.parse(JSON.stringify(pieces)),
+    turn,coins
+  });
+  if(history.length>100)history.shift();
+}
+function moveTo(c,r){
+  const p=pieceAt(selected.c,selected.r);
+  if(!p)return;
+  const target=pieceAt(c,r);
+  saveHistory();
+  if(target){
+    coins+=5;
+    say("Bidak lawan berhasil dimakan! +5 koin.");
+  }else{
+    say("Langkah berhasil. Giliran berikutnya.");
+  }
+  p.c=c;p.r=r;p.moved=true;
+  selected=null;legalMoves=[];
+  turn=turn==="w"?"b":"w";
+  render();
+}
+function clickSquare(c,r){
+  if(isHole(c,r))return;
+  const target=pieceAt(c,r);
+  if(selected&&legalMoves.some(m=>m.c===c&&m.r===r)){
+    moveTo(c,r);return;
+  }
+  if(target&&target.color===turn){
+    selected={c,r};
+    legalMoves=getMoves(target);
+    say(target.type==="K"?"Raja dipilih. Pilih kotak tujuan.":"Bidak dipilih. Pilih kotak tujuan.");
+  }else if(selected){
+    selected=null;legalMoves=[];
+    say("Pilihan dibatalkan. Pilih bidak pada giliran "+(turn==="w"?"putih":"hitam")+".");
+  }else{
+    say("Pilih bidak pada giliran "+(turn==="w"?"putih":"hitam")+".");
+  }
+  render();
+}
+function render(){
+  const l=currentLayout();
+  const board=document.getElementById("board");
+  board.style.gridTemplateColumns=`repeat(${l.cols},1fr)`;
+  board.innerHTML="";
+  for(let r=0;r<l.rows;r++){
+    for(let c=0;c<l.cols;c++){
+      const square=document.createElement("button");
+      square.className="square "+((r+c)%2===0?"light":"dark");
+      const hole=isHole(c,r);
+      const p=pieceAt(c,r);
+      const isSelected=selected&&selected.c===c&&selected.r===r;
+      const isTarget=legalMoves.some(m=>m.c===c&&m.r===r);
+      if(hole){
+        square.classList.add("hole");
+        square.innerHTML='<span class="hole-label">✕</span>';
+        square.disabled=true;
+      }else{
+        if(isSelected)square.classList.add("selected");
+        if(isTarget)square.classList.add(p?"capture":"target");
+        if(p){
+          const span=document.createElement("span");
+          span.className="piece "+(p.color==="w"?"white-piece":"black-piece");
+          span.textContent=glyph[p.color][p.type];
+          square.appendChild(span);
+        }
+        const coord=document.createElement("span");
+        coord.className="coord";
+        coord.textContent=posToCoord(c,r);
+        square.appendChild(coord);
+        square.addEventListener("click",()=>clickSquare(c,r));
+      }
+      board.appendChild(square);
+    }
+  }
+  document.getElementById("turn").textContent=turn==="w"?"PUTIH":"HITAM";
+  document.getElementById("boardSize").textContent=`Papan ${l.cols} × ${l.rows}`;
+  document.getElementById("coins").textContent=coins;
+  document.getElementById("undoBtn").disabled=history.length===0;
+}
+function say(message){document.getElementById("message").textContent=message}
 
-if(example.holes.includes(index)){
-square.className="square hole";
-}else{
-square.className="square "+((row+col)%2===0?"light":"dark");
-
-if(example.pieces[index]){
-square.textContent=example.pieces[index];
-square.classList.add("piece");
-square.addEventListener("click",function(){
-document.querySelectorAll(".selected").forEach(item=>item.classList.remove("selected"));
-square.classList.add("selected");
-showMessage("Bidak dipilih: "+square.textContent);
+document.getElementById("undoBtn").addEventListener("click",()=>{
+  if(!history.length)return;
+  const last=history.pop();
+  pieces=last.pieces;turn=last.turn;coins=last.coins;
+  selected=null;legalMoves=[];
+  say("Langkah terakhir dibatalkan.");
+  render();
 });
-}
-}
-board.appendChild(square);
-}
-}
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  setup();
+  say("Papan dikembalikan ke posisi awal.");
+});
+document.getElementById("boardBtn").addEventListener("click",()=>{
+  layoutIndex=(layoutIndex+1)%layouts.length;
+  setup();
+  say("Ukuran papan dan koordinat telah diperbarui.");
+});
+document.getElementById("hintBtn").addEventListener("click",()=>{
+  say("Petunjuk: pilih bidak untuk melihat kotak hijau yang bisa dituju.");
+});
 
-boardNote.textContent=example.holes.length
-?example.holes.length+" kotak berlubang"
-:"Papan tanpa lubang";
-}
-
-function nextBoard(){
-currentExample=(currentExample+1)%examples.length;
-showBoard(examples[currentExample]);
-showMessage("Contoh papan berhasil diubah.");
-}
-
-function showMessage(text){
-document.getElementById("message").textContent=text;
-}
-
-showBoard(examples[0]);
+setup();
 </script>
 </body>
 </html>
