@@ -1,1 +1,150 @@
 
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>NEXCHESS PUZZLE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#080d18;color:#f5ead1;font-family:Arial,sans-serif;padding:22px 16px 35px}
+.app{max-width:440px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}
+.brand{color:#eac56e;font-weight:bold;letter-spacing:2px}
+.coins{border:1px solid #947039;border-radius:25px;padding:9px 14px;color:#f0c76b;font-weight:bold}
+.logo{text-align:center;margin-bottom:28px}
+.knight{font-size:68px;color:#e8bd62;text-shadow:0 0 25px #a77c32}
+.logo h1{color:#eac56e;font-family:Georgia,serif;font-size:34px;letter-spacing:3px;margin-top:5px}
+.subtitle{color:#c9b991;letter-spacing:7px;font-size:12px;margin-top:8px}
+.progress{text-align:center;margin:25px 0 18px;color:#c9b991;font-size:13px;letter-spacing:1px}
+.progress-bar{height:5px;background:#263044;border-radius:10px;margin-top:12px;overflow:hidden}
+.progress-fill{height:100%;width:0.1%;background:#d9ad55}
+.board-card{background:#111a2a;border:1px solid #80612f;border-radius:15px;padding:14px;margin-top:24px}
+.board-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;color:#eac56e;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(var(--cols),1fr);overflow:hidden;border-radius:5px;width:100%;margin:auto}
+.square{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(25px,8vw,43px);position:relative}
+.light{background:#e8d3ad}
+.dark{background:#99734b}
+.hole{background:#080d18;border:1px solid #172033}
+.piece{cursor:pointer;user-select:none}
+.selected{box-shadow:inset 0 0 0 4px #e9bd60}
+.board-note{text-align:center;color:#92866e;font-size:11px;margin-top:12px}
+.main-button{width:100%;padding:17px;border:1px solid #f5d58a;border-radius:12px;background:linear-gradient(135deg,#f5d58a,#b98532);color:#17120a;font-weight:bold;font-size:17px;cursor:pointer;margin-top:20px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.menu button{background:#111a2a;color:#eac56e;border:1px solid #80612f;border-radius:11px;padding:15px 8px;font-weight:bold;cursor:pointer}
+.menu button:active,.main-button:active{transform:scale(.98)}
+.info{background:#111a2a;border:1px solid #28344a;border-radius:12px;padding:15px;margin-top:20px;text-align:center;color:#b8ad96;font-size:13px;line-height:1.7}
+.footer{text-align:center;color:#80745f;font-size:10px;letter-spacing:3px;margin-top:28px}
+.message{text-align:center;color:#eac56e;font-size:13px;margin-top:13px;min-height:18px}
+@media(max-width:350px){.logo h1{font-size:28px}.square{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+<div class="brand">NEXCHESS</div>
+<div class="coins">🪙 120</div>
+</header>
+
+<section class="logo">
+<div class="knight">♞</div>
+<h1>NEXCHESS</h1>
+<div class="subtitle">P U Z Z L E</div>
+</section>
+
+<section class="progress">
+<div id="levelText">LEVEL 001 / 1000</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+</section>
+
+<section class="board-card">
+<div class="board-heading">
+<span>CHESS PUZZLE</span>
+<span id="boardSize">4 × 6</span>
+</div>
+<div class="board" id="board"></div>
+<div class="board-note" id="boardNote">Contoh papan dinamis NEXCHESS</div>
+</section>
+
+<button class="main-button" onclick="nextBoard()">▶ &nbsp; COBA PAPAN BERIKUTNYA</button>
+
+<nav class="menu">
+<button onclick="showMessage('Fitur level akan kita bangun berikutnya.')">▦ &nbsp; LEVELS</button>
+<button onclick="showMessage('Toko koin dan petunjuk akan kita bangun berikutnya.')">🛒 &nbsp; SHOP</button>
+</nav>
+
+<div class="message" id="message"></div>
+
+<section class="info">
+<strong style="color:#eac56e">THINK • SOLVE • MASTER</strong>
+<br>Jelajahi berbagai bentuk papan dan tantangan catur.
+<br><span style="color:#d5ad61">1.000 LEVEL PUZZLE</span>
+</section>
+
+<footer class="footer">NEXCHESS PUZZLE</footer>
+</main>
+
+<script>
+const board=document.getElementById("board");
+const boardSize=document.getElementById("boardSize");
+const boardNote=document.getElementById("boardNote");
+
+const examples=[
+{rows:6,cols:4,holes:[],pieces:{0:"♜",3:"♚",5:"♟",10:"♕",12:"♔"}},
+{rows:6,cols:3,holes:[4,10],pieces:{0:"♜",2:"♚",7:"♕",15:"♔"}},
+{rows:7,cols:5,holes:[6,12,23],pieces:{1:"♜",4:"♚",11:"♕",28:"♔"}},
+{rows:8,cols:6,holes:[8,9,20,27],pieces:{0:"♜",5:"♚",16:"♕",41:"♔"}}
+];
+
+let currentExample=0;
+
+function showBoard(example){
+board.innerHTML="";
+board.style.setProperty("--cols",example.cols);
+boardSize.textContent=example.cols+" × "+example.rows;
+
+for(let row=0;row<example.rows;row++){
+for(let col=0;col<example.cols;col++){
+const index=row*example.cols+col;
+const square=document.createElement("div");
+
+if(example.holes.includes(index)){
+square.className="square hole";
+}else{
+square.className="square "+((row+col)%2===0?"light":"dark");
+
+if(example.pieces[index]){
+square.textContent=example.pieces[index];
+square.classList.add("piece");
+square.addEventListener("click",function(){
+document.querySelectorAll(".selected").forEach(item=>item.classList.remove("selected"));
+square.classList.add("selected");
+showMessage("Bidak dipilih: "+square.textContent);
+});
+}
+}
+board.appendChild(square);
+}
+}
+
+boardNote.textContent=example.holes.length
+?example.holes.length+" kotak berlubang"
+:"Papan tanpa lubang";
+}
+
+function nextBoard(){
+currentExample=(currentExample+1)%examples.length;
+showBoard(examples[currentExample]);
+showMessage("Contoh papan berhasil diubah.");
+}
+
+function showMessage(text){
+document.getElementById("message").textContent=text;
+}
+
+showBoard(examples[0]);
+</script>
+</body>
+</html>
